@@ -2,10 +2,42 @@
 //TODO
 * hwloc
 * caps-numa-benchmark
+
 # Data Parsers
-//TODO
-* hwloc
-* caps-numa-benchmark
+## hwloc
+    int parseHwlocOutput(Node* n, std::string topoPath);
+Uploads an existing output (XML output of hwloc) to the topology. The output can be generated either via the CLI (`lstopo --of XML`) or the hwloc API (as shown in examples/matmul.cpp, line 175).
+
+'n' is the pointer to the Node to which the topology information should be uploaded.
+
+'benchmarkPath' is the path (including filename) to the benchmark output.
+
+returns 0 upon success, >0 on error (a message is printed to cerr).
+
+The parser does parses only subset of the information to build the topology (will be extended in the future as needed). Currently, the parsed object types are:
+* Machine
+* Package
+* Cache, L3Cache, L2Cache, L1Cache
+* NUMANode
+* Core
+* PU
+
+Example: `ret = parseHwlocOutput(n, "example_data/skylake_hwloc.xml");`
+
+## caps-numa-benchmark
+    int parseCapsNumaBenchmark(Component* rootComponent, string benchmarkPath, string delim);
+Uploads an existing output (CSV output of the `caps-numa-benchmark`) to the topology. The topology (e.g. provided by hwloc) must be present before uploading the benchmark results, as it will be attached to this topology information.
+
+'rootComponent' is the Component to which the benchmark is related. Expected is component of type Node.
+
+'benchmarkPath' is the path (including filename) to the benchmark output.
+
+'delim' is the delimiter in the CSV input file (usually a semicolon).
+
+returns 0 upon success, >0 on error (a message is printed to cerr).
+
+Example:  `ret = parseCapsNumaBenchmark((Component*)n, "example_data/skylake_caps_numa_benchmark.out", ";");`
+
 # Internal representation
 
 ## Components
